@@ -134,4 +134,17 @@ public class XmlStreamWriterTest extends TestCase {
     public void testEBCDICEncoding() throws IOException {
         checkXmlWriter("simple text in EBCDIC", "CP1047");
     }
+
+    /**
+     * CVE-2024-47554: an encoding declaration which is not at the start of a
+     * crafted XML prolog made of many "&lt;?xml" starts must be ignored.
+     */
+    public void testCraftedXmlProlog() throws IOException {
+        StringBuffer xml = new StringBuffer();
+        while (xml.length() < 4000) {
+            xml.append("<?xml encoding=");
+        }
+        xml.append("<?xml encoding=\"UTF-16\"?>\n<text>text</text>");
+        checkXmlContent(xml.toString(), "UTF-8", null);
+    }
 }
